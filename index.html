@@ -99,10 +99,10 @@
             color: rgba(255, 255, 255, 0.6);
             border-radius: 4px;
             padding: 0 15px;
-            height: 30px; /* ★SEARCHボタンは今のスマートなサイズ感を固定！ */
+            height: 24px; /* ★SEARCHボタンは今のスマートなサイズ感を固定！ */
             cursor: pointer;
             transition: 0.3s;
-            font-size: 12px;
+            font-size: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -133,13 +133,13 @@
         .main-layout {
             display: flex;
             gap: 19.5px;
-            margin-top: 60px;
+            margin-top: 40px;
         }
 
         .left-content {
-            flex: 4;
+            flex: 0 0 200px; /* ← flex: 4; を消して、好きな固定幅（例: 280px や 240px）に固定！ */
             overflow-y: auto;
-            height: calc(142vh - 140px);
+            height: calc(122vh - 140px);
         }
 
         .right-content {
@@ -230,6 +230,32 @@
             border-color: #00f2fe; /* 縁の色をはっきりさせます 🌸 */
             box-shadow: 0 0 15px rgba(0, 242, 254, 0.8); /* 淵に光を付与します 🌸 */
             filter: brightness(1.2); /* アイコン自体も少し明るくします 🌸 */
+        }
+
+        🌸Googleさんに画像検索追加🌸
+        .compact-search-box {
+        display: flex;
+         align-items: stretch;
+        gap: 6px;
+        }
+
+        .compact-search-box .search-input {
+        flex: 1;
+        min-width: 0;
+        }
+
+        .search-buttons-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex-shrink: 0;
+        }
+
+        .search-buttons-stack .search-button {
+        padding: 0px 4px;
+        font-size: 10px;
+        line-height: 1.1;
+        white-space: nowrap;
         }
 
         /* 実用ランチャー側の小さいアイコンも同様に光らせる設定 */
@@ -370,17 +396,20 @@
         <div class="right-content">
             <div class="section-title" id="section10">SEARCH ON GOOGLE</div>
             <div class="google-search-container">
-                <!-- 🌸 Google検索フォーム -->
-                <form action="https://www.google.com/search" method="get" target="_blank" class="search-box" id="search-form">
-                    <input type="text" name="q" class="search-input" id="search-input" placeholder="Google Search...">
-                    <button type="submit" class="search-button">SEARCH</button>
-                </form>
+                <!-- 🌸 Google検索＆画像検索フォーム（上下ボタン版） -->
+        <form action="https://www.google.com/search" method="get" target="_blank" class="search-box compact-search-box" id="search-form">
+            <input type="text" name="q" class="search-input" id="search-input" placeholder="Google Search...">
+            <div class="search-buttons-stack">
+                <button type="submit" class="search-button" id="web-search-btn">SEARCH</button>
+                <button type="button" class="search-button image-search-button" id="image-search-btn">IMAGE</button>
+            </div>
+        </form>
             </div>
 
             <!-- 🌸 WIKIPEDIA -->
             <div class="section-title">WIKIPEDIA</div>
             <div class="utility-launcher2">
-                <a href="https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8" target="_blank" class="icon-link"><img src="https://socrarius-tool.com/web/photo22.png" style="width:480px;height:35px;" alt="Wikipedia"></a>
+                <a href="https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8" target="_blank" class="icon-link"><img src="https://socrarius-tool.com/web/photo22.png" style="width:410px;height:35px;" alt="Wikipedia"></a>
             </div>
             
             <!-- 🌸 検索エンジン -->
@@ -437,6 +466,30 @@
                 clickSound.currentTime = 0;
                 clickSound.play().catch(err => console.log("Audio play blocked:", err));
             }
+        });
+    }
+
+    /* ✨ Google画像検索ボタン専用の制御！ */
+    const imageSearchBtn = document.getElementById('image-search-btn');
+
+    if (imageSearchBtn) {
+        imageSearchBtn.addEventListener('click', function() {
+            const query = searchInput ? searchInput.value.trim() : '';
+
+            // 未入力時は何もしない（音も鳴らさない）
+            if (!query) {
+                return;
+            }
+
+            // 通常検索と同じく特別音（magic23.mp3）を鳴らす場合
+            if (clickSound) {
+                clickSound.currentTime = 0;
+                clickSound.play().catch(err => console.log("Audio play blocked:", err));
+            }
+
+            // 画像検索タブ（&tbm=isch）を別タブで開く
+            const imageUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch`;
+            window.open(imageUrl, '_blank', 'noopener,noreferrer');
         });
     }
 
